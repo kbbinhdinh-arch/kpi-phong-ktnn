@@ -5783,7 +5783,10 @@ function calcQuarterSummary() {
   const m2 = calculateMonth24(appState.months[1]);
   const m3 = calculateMonth24(appState.months[2]);
 
-  const avgMonthPct = Math.round(((m1.finalMonthPct + m2.finalMonthPct + m3.finalMonthPct) / 3) * 10) / 10;
+  const scoredMonths = [m1, m2, m3].filter(m => m.finalMonthPct > 0 || m.activeTaskCount > 0);
+  const scoredMonthsCount = scoredMonths.length;
+  const sumScoredPct = scoredMonths.reduce((acc, m) => acc + (Number(m.finalMonthPct) || 0), 0);
+  const avgMonthPct = scoredMonthsCount > 0 ? Math.round((sumScoredPct / scoredMonthsCount) * 10) / 10 : 0;
   const taskScore70 = Math.round((avgMonthPct * 70 / 100) * 10) / 10;
 
   let totalGeneral = 0;
@@ -5797,6 +5800,7 @@ function calcQuarterSummary() {
 
   return {
     m1, m2, m3,
+    scoredMonthsCount,
     avgMonthPct,
     taskScore70,
     totalGeneral,
@@ -9535,7 +9539,8 @@ async function loadDepartmentSummary(showNotification = false, forceRefresh = fa
                   if (idx === 2) serverItem.m3Pct = p;
                   if (p > 0) { sM += p; cM++; }
                 });
-                serverItem.avgPct = cM > 0 ? Math.round((sM / appState.months.length) * 10) / 10 : 0;
+                serverItem.scoredMonthsCount = cM;
+                serverItem.avgPct = cM > 0 ? Math.round((sM / cM) * 10) / 10 : 0;
               }
               if (appState.generalCriteria) {
                 let g = 0;
@@ -9653,7 +9658,8 @@ async function loadDepartmentSummary(showNotification = false, forceRefresh = fa
               if (idx === 2) item.m3Pct = p;
               if (p > 0) { sumPct += p; mCount++; }
             });
-            item.avgPct = mCount > 0 ? Math.round((sumPct / sess.months.length) * 10) / 10 : 0;
+            item.scoredMonthsCount = mCount;
+            item.avgPct = mCount > 0 ? Math.round((sumPct / mCount) * 10) / 10 : 0;
           }
           if (sess.generalCriteria) {
             let gSum = 0;
@@ -10017,7 +10023,7 @@ function renderDeptSummaryTable(officersList) {
         <td style="text-align: center; font-variant-numeric: tabular-nums;">${o.m1Pct ? (o.m1Pct + '%') : '-'}</td>
         <td style="text-align: center; font-variant-numeric: tabular-nums;">${o.m2Pct ? (o.m2Pct + '%') : '-'}</td>
         <td style="text-align: center; font-variant-numeric: tabular-nums;">${o.m3Pct ? (o.m3Pct + '%') : '-'}</td>
-        <td style="text-align: center; font-weight: 700; background: #f7fafc; font-variant-numeric: tabular-nums;">${o.avgPct ? (o.avgPct + '%') : '-'}</td>
+        <td style="text-align: center; font-weight: 700; background: #f7fafc; font-variant-numeric: tabular-nums;">${o.avgPct ? (o.avgPct + '%' + ((o.scoredMonthsCount > 0 && o.scoredMonthsCount < 3) ? `<div style="font-size: 10px; font-weight: 500; color: var(--text-muted);">(${o.scoredMonthsCount}/3 tháng)</div>` : '')) : '-'}</td>
         <td style="text-align: center; font-weight: 600; font-variant-numeric: tabular-nums;">${o.taskScore || 0}</td>
         <td style="text-align: center; font-weight: 600; font-variant-numeric: tabular-nums;">${o.generalScore || 0}</td>
         <td style="text-align: center; font-weight: 800; background: #fffaf0; color: #744210; font-size: 13px; font-variant-numeric: tabular-nums;">${o.totalScore || 0}</td>
@@ -11347,7 +11353,7 @@ function buildOfflineAnnualSummary(targetYear) {
             }
             if (p > 0) { sPct += p; mCnt++; }
           });
-          avgPct = mCnt > 0 ? Math.round((sPct / sess.months.length) * 10) / 10 : 0;
+          avgPct = mCnt > 0 ? Math.round((sPct / mCnt) * 10) / 10 : 0;
         }
         let gScore = 0;
         if (sess.generalCriteria) {

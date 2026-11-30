@@ -4644,7 +4644,8 @@ async function handleKpiRequest(req, res) {
               mCount++;
             }
           });
-          item.avgPct = mCount > 0 ? Math.round((sumPct / monthsArr.length) * 10) / 10 : 0;
+          item.scoredMonthsCount = mCount;
+          item.avgPct = mCount > 0 ? Math.round((sumPct / mCount) * 10) / 10 : 0;
         }
 
         if (sess.generalCriteria) {
@@ -4888,7 +4889,7 @@ async function handleKpiRequest(req, res) {
           }
           if (pct > 0) { sumPct += pct; mCount++; }
         });
-        avgPct = mCount > 0 ? Math.round((sumPct / monthsArr.length) * 10) / 10 : 0;
+        avgPct = mCount > 0 ? Math.round((sumPct / mCount) * 10) / 10 : 0;
       }
       let generalScore = 0;
       if (sess.generalCriteria) {
