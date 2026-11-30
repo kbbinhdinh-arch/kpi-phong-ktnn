@@ -1521,7 +1521,7 @@ async function getAuthSession(req) {
   const off = cfg[officerId] || {};
   const role = off.role || verified.role || 'GDV';
   const isAdmin = (officerId === 'hoang');
-  const isApprover = (officerId === 'son' || officerId === 'hoang' || role === 'TP');
+  const isApprover = (officerId === 'son' || officerId === 'hoang' || officerId === 'tu' || role === 'TP');
   const isLeader = !!(off.isLeader || role === 'TP' || role === 'PTP' || isAdmin);
   const isKPIAggregator = !!(off.isKPIAggregator || officerId === 'tu');
   const canViewAll = !!(isAdmin || isApprover || isLeader || isKPIAggregator || ALLOWED_PUBLIC_VIEWER_IDS.has(officerId));
@@ -1965,7 +1965,7 @@ async function handleKpiRequest(req, res) {
             officerId,
             role,
             isAdmin: officerId === 'hoang',
-            isApprover: (officerId === 'son' || officerId === 'hoang' || role === 'TP'),
+            isApprover: (officerId === 'son' || officerId === 'hoang' || officerId === 'tu' || role === 'TP'),
             isLeader: !!(off.isLeader || role === 'TP' || role === 'PTP' || officerId === 'hoang'),
             isKPIAggregator: !!(off.isKPIAggregator || officerId === 'tu')
           }
@@ -3100,7 +3100,7 @@ async function handleKpiRequest(req, res) {
     const auth = await requireAuth();
     if (!auth) return;
     if (!auth.isApprover) {
-      return sendJson(res, 403, { success: false, error: "Chỉ có Trưởng phòng (đ/c Hoàng Anh Sơn) và Phó Trưởng phòng (đ/c Trần Quốc Hoàng) mới có thẩm quyền phê duyệt kết quả KPI." });
+      return sendJson(res, 403, { success: false, error: "Chỉ có Trưởng phòng (đ/c Hoàng Anh Sơn), Phó Trưởng phòng (đ/c Trần Quốc Hoàng) và GDV Tổng hợp KPI (đ/c Phạm Thị Cẩm Tú) mới có thẩm quyền phê duyệt kết quả KPI." });
     }
     try {
       const payload = await parseJsonBody(req);
@@ -3159,7 +3159,7 @@ async function handleKpiRequest(req, res) {
     const auth = await requireAuth();
     if (!auth) return;
     if (!auth.isApprover) {
-      return sendJson(res, 403, { success: false, error: "Chỉ có Trưởng phòng (đ/c Hoàng Anh Sơn) và Phó Trưởng phòng (đ/c Trần Quốc Hoàng) mới có thẩm quyền trả lại hồ sơ KPI." });
+      return sendJson(res, 403, { success: false, error: "Chỉ có Trưởng phòng (đ/c Hoàng Anh Sơn), Phó Trưởng phòng (đ/c Trần Quốc Hoàng) và GDV Tổng hợp KPI (đ/c Phạm Thị Cẩm Tú) mới có thẩm quyền trả lại hồ sơ KPI." });
     }
     try {
       const payload = await parseJsonBody(req);

@@ -10041,9 +10041,9 @@ function renderDeptSummaryTable(officersList) {
         <td style="text-align: center; white-space: nowrap; padding: 5px 4px;">
           ${(() => {
             const loggedUser = sessionStorage.getItem('KBXV_CURRENT_LOGGED_IN') || 'hoang';
-            // PHÂN QUYỀN CHẶT CHẼ: Chỉ có ông Sơn (Trưởng phòng) và ông Hoàng (Phó Trưởng phòng / Quản trị) mới có chức năng duyệt hoặc trả.
+            // PHÂN QUYỀN DUYỆT / TRẢ: Ông Sơn (Trưởng phòng), ông Hoàng (Quản trị) và đ/c Tú (Tổng hợp KPI).
             // Riêng ông Hoàng là Quản trị nên được phép tự duyệt hồ sơ của chính mình ngay trên bảng tổng hợp!
-            const canApproveOrReject = (loggedUser === 'son' || loggedUser === 'hoang');
+            const canApproveOrReject = (loggedUser === 'son' || loggedUser === 'hoang' || loggedUser === 'tu');
             const isTargetTP = (o.id === 'son' || o.role === 'TP');
             const isSelfHoang = (o.id === 'hoang' && loggedUser === 'hoang');
 
@@ -10128,8 +10128,8 @@ function onSearchDeptSummary(val) {
 // --- CHỨC NĂNG DUYỆT & TRẢ LẠI TRỰC TIẾP TRÊN BẢNG TỔNG HỢP TOÀN PHÒNG ---
 async function quickApproveFromTable(offId) {
   const loggedUser = sessionStorage.getItem('KBXV_CURRENT_LOGGED_IN') || 'hoang';
-  if (loggedUser !== 'son' && loggedUser !== 'hoang') {
-    alert('Chỉ có Trưởng phòng (đ/c Hoàng Anh Sơn) và Phó Trưởng phòng (đ/c Trần Quốc Hoàng) mới có thẩm quyền phê duyệt kết quả KPI.');
+  if (loggedUser !== 'son' && loggedUser !== 'hoang' && loggedUser !== 'tu') {
+    alert('Chỉ có Trưởng phòng (đ/c Hoàng Anh Sơn), Phó Trưởng phòng (đ/c Trần Quốc Hoàng) và GDV Tổng hợp KPI (đ/c Phạm Thị Cẩm Tú) mới có thẩm quyền phê duyệt kết quả KPI.');
     return;
   }
   if (offId === 'son') {
@@ -10211,8 +10211,8 @@ async function quickApproveFromTable(offId) {
 
 async function quickRejectFromTable(offId) {
   const loggedUser = sessionStorage.getItem('KBXV_CURRENT_LOGGED_IN') || 'hoang';
-  if (loggedUser !== 'son' && loggedUser !== 'hoang') {
-    alert('Chỉ có Trưởng phòng (đ/c Hoàng Anh Sơn) và Phó Trưởng phòng (đ/c Trần Quốc Hoàng) mới có thẩm quyền trả lại hồ sơ KPI.');
+  if (loggedUser !== 'son' && loggedUser !== 'hoang' && loggedUser !== 'tu') {
+    alert('Chỉ có Trưởng phòng (đ/c Hoàng Anh Sơn), Phó Trưởng phòng (đ/c Trần Quốc Hoàng) và GDV Tổng hợp KPI (đ/c Phạm Thị Cẩm Tú) mới có thẩm quyền trả lại hồ sơ KPI.');
     return;
   }
   if (offId === 'son') {
@@ -10526,9 +10526,9 @@ async function viewOfficerQuarterSummary(officerId) {
 
   const leaderModalContainer = document.getElementById('modalLeaderApprovalContainer');
   if (leaderModalContainer) {
-    // PHÂN QUYỀN CHẶT CHẼ: Chỉ có ông Sơn và ông Hoàng mới có chức năng duyệt hoặc trả.
+    // PHÂN QUYỀN DUYỆT / TRẢ: Ông Sơn, ông Hoàng và đ/c Tú (Tổng hợp KPI).
     // Riêng ông Hoàng (Quản trị) được phép tự duyệt hồ sơ của chính mình!
-    const canApproveOrReject = (curLogged === 'son' || curLogged === 'hoang');
+    const canApproveOrReject = (curLogged === 'son' || curLogged === 'hoang' || curLogged === 'tu');
     const canTargetBeApproved = (officerId !== curLogged || curLogged === 'hoang');
     const isTargetTP = (officerId === 'son');
     const sessStatus = (sess && sess.status);
