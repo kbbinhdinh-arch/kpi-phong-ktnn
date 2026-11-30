@@ -9949,7 +9949,7 @@ function renderDeptSummaryTable(officersList) {
     let statusBadge = '<span style="background: #edf2f7; color: #718096; padding: 2px 7px; border-radius: 4px; font-size: 11px; white-space: nowrap;">⚪ Chưa nộp</span>';
     const isOfficerTP = (o.id === 'son' || o.role === 'TP');
     if (isOfficerTP) {
-      statusBadge = `<span style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 11px; white-space: nowrap;" title="Hồ sơ tự xác nhận chính thức của Trưởng phòng KTNN - Cấp trên phê duyệt: Lãnh đạo KBNN Khu vực">⭐ Trưởng phòng (Chính thức)</span>`;
+      statusBadge = `<span style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 11px; display: inline-block; max-width: 100%; white-space: normal; line-height: 1.25;" title="Hồ sơ tự xác nhận chính thức của Trưởng phòng KTNN - Cấp trên phê duyệt: Lãnh đạo KBNN Khu vực">⭐ TP (Chính thức)</span>`;
     } else if (o.status === 'da_duyet') {
       statusBadge = `<span style="background: #c6f6d5; color: #22543d; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 11px; white-space: nowrap;" title="Đã được Lãnh đạo phê duyệt chính thức">✅ Đã duyệt</span>`;
     } else if (o.status === 'da_nop' || (o.isSubmitted && o.status !== 'tra_lai')) {
@@ -9960,7 +9960,7 @@ function renderDeptSummaryTable(officersList) {
           timeText = ` (${String(sd.getHours()).padStart(2,'0')}:${String(sd.getMinutes()).padStart(2,'0')} ${sd.getDate()}/${sd.getMonth()+1})`;
         }
       }
-      statusBadge = `<span style="background: #feebc8; color: #7b341e; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 11px; white-space: nowrap;" title="Cán bộ đã nộp, chờ Lãnh đạo thẩm định${timeText}">🔒 Đã nộp${timeText}</span>`;
+      statusBadge = `<span style="background: #feebc8; color: #7b341e; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 11px; display: inline-block; max-width: 100%; white-space: normal; line-height: 1.25;" title="Cán bộ đã nộp, chờ Lãnh đạo thẩm định${timeText}">🔒 Đã nộp${timeText}</span>`;
     } else if (o.status === 'tra_lai') {
       statusBadge = `<span style="background: #fed7d7; color: #9b2c2c; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 11px; white-space: nowrap;" title="Lãnh đạo trả lại để chỉnh sửa: ${escapeHtml(o.rejectReason || '')}">⚠️ Trả lại</span>`;
     } else if (o.status === 'da_luu' || o.status === 'draft' || (o.avgPct > 0 && !o.isSubmitted && o.status !== 'tra_lai')) {
