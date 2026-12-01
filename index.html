@@ -4291,7 +4291,7 @@
 
       <!-- Bảng Tổng hợp 35 Cán bộ Toàn phòng Chuyên Nghiệp & Cân Đối -->
       <div class="table-container" id="departmentSummaryTableContainer" style="overflow-x: auto; max-height: calc(100vh - 220px); border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-card);">
-        <table class="table-data" id="tblDepartmentSummary" style="width: 100%; min-width: 1420px; table-layout: fixed; border-collapse: collapse; font-size: 12px;">
+        <table class="table-data" id="tblDepartmentSummary" style="width: 100%; min-width: 1455px; table-layout: fixed; border-collapse: collapse; font-size: 12px;">
           <colgroup>
             <col style="width: 48px;">
             <col style="width: 175px;">
@@ -4306,7 +4306,7 @@
             <col style="width: 85px;">
             <col style="width: 165px;">
             <col style="width: 140px;">
-            <col style="width: 180px;">
+            <col style="width: 215px;">
           </colgroup>
           <thead style="position: sticky; top: 0; z-index: 10; background: #edf2f7;">
             <tr>
@@ -4323,7 +4323,7 @@
               <th style="width: 85px; text-align: center; background: #feebc8; font-weight: 800; color: #744210; vertical-align: middle;" title="Tổng điểm KPI Quý (Thang điểm 100)">Tổng điểm</th>
               <th id="deptThRating" style="width: 165px; text-align: center; vertical-align: middle;">Mức tự xếp loại</th>
               <th style="width: 140px; text-align: center; vertical-align: middle;">LĐP đề xuất</th>
-              <th style="width: 180px; text-align: center; vertical-align: middle;">Thao tác</th>
+              <th style="width: 215px; text-align: center; vertical-align: middle;">Thao tác</th>
             </tr>
           </thead>
           <tbody id="deptSummaryTableBody">
@@ -7995,16 +7995,12 @@ function printQuarterSummaryDirect() {
   }, 400);
 }
 
-// Kết xuất Bảng tổng hợp Quý (Mẫu 02a Quý) ra file Excel giữ nguyên 100% định dạng & màu sắc
-function exportQuarterSummaryToExcel() {
-  renderQuarterSummarySheet();
-  const el = document.getElementById('quarterSummaryTableContainer');
+// Helper dùng chung kết xuất DOM Mẫu 02a Quý ra tệp Excel (.xls)
+function exportMau02aSheetElementToExcel(el, officerName, curQ, curY) {
   if (!el) return;
-
-  const officer = appState.officer || {};
-  const qStr = (officer.quarter || 'Quy_II').replace(/\s+/g, '_');
-  const yStr = officer.year || '2026';
-  const nameStr = (officer.name || 'Cong_Chuc').trim().replace(/\s+/g, '_');
+  const qStr = (curQ || 'Quy_III').replace(/\s+/g, '_');
+  const yStr = curY || '2026';
+  const nameStr = (officerName || 'Cong_Chuc').trim().replace(/\s+/g, '_');
   const filename = `Mau02a_Quy_${qStr}_${yStr}_${nameStr}.xls`;
 
   const contentHtml = sanitizeExcelDomHtml(el);
@@ -8068,13 +8064,9 @@ function exportQuarterSummaryToExcel() {
 <body style="font-family: 'Times New Roman', Times, serif; padding: 10px;">
 ${contentHtml}
 </body>
-</html>
-`.trim();
+</html>`.trim();
 
-  const blob = new Blob(['\uFEFF' + excelHtml], {
-    type: 'application/vnd.ms-excel;charset=utf-8'
-  });
-
+  const blob = new Blob(['\uFEFF' + excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -8082,7 +8074,17 @@ ${contentHtml}
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(`Đã xuất Excel Mẫu 02a Quý cho ${officerName || 'công chức'}!`);
+}
+
+// Kết xuất Bảng tổng hợp Quý (Mẫu 02a Quý) ra file Excel giữ nguyên 100% định dạng & màu sắc
+function exportQuarterSummaryToExcel() {
+  renderQuarterSummarySheet();
+  const el = document.getElementById('quarterSummaryTableContainer');
+  if (!el) return;
+  const officer = appState.officer || {};
+  exportMau02aSheetElementToExcel(el, officer.name || 'Cong_Chuc', officer.quarter || 'Quy_II', officer.year || '2026');
 }
 
 
@@ -10044,6 +10046,10 @@ function renderDeptSummaryTable(officersList) {
             // PHÂN QUYỀN DUYỆT / TRẢ: Ông Sơn (Trưởng phòng), ông Hoàng (Quản trị) và đ/c Tú (Tổng hợp KPI).
             // Riêng ông Hoàng là Quản trị nên được phép tự duyệt hồ sơ của chính mình ngay trên bảng tổng hợp!
             const canApproveOrReject = (loggedUser === 'son' || loggedUser === 'hoang' || loggedUser === 'tu');
+            const canExportIndividualExcel = (loggedUser === 'tu' || loggedUser === 'son' || loggedUser === 'hoang');
+            const excelBtnHtml = canExportIndividualExcel
+              ? `<button type="button" class="btn btn-outline-success btn-xs" onclick="quickExportOfficerQuarterExcel('${o.id}')" style="font-weight: 700; white-space: nowrap;" title="Xuất Excel Mẫu 02a Quý của ${escapeHtml(o.name)}">Excel</button>`
+              : '';
             const isTargetTP = (o.id === 'son' || o.role === 'TP');
             const isSelfHoang = (o.id === 'hoang' && loggedUser === 'hoang');
 
@@ -10061,6 +10067,7 @@ function renderDeptSummaryTable(officersList) {
                     <button type="button" class="btn btn-outline-info btn-xs" onclick="viewOfficerQuarterSummary('${o.id}')" style="white-space: nowrap;" title="Xem chi tiết Bảng tổng hợp Quý Mẫu 02a">
                       Xem
                     </button>
+                    ${excelBtnHtml}
                   </div>
                 `;
               } else if (o.status === 'da_duyet') {
@@ -10072,6 +10079,7 @@ function renderDeptSummaryTable(officersList) {
                     <button type="button" class="btn btn-outline-danger btn-xs" onclick="quickRejectFromTable('${o.id}')" style="white-space: nowrap;" title="Mở khóa lại cho cán bộ nếu cần bổ sung số liệu">
                       Mở
                     </button>
+                    ${excelBtnHtml}
                   </div>
                 `;
               } else if (o.status === 'tra_lai') {
@@ -10081,14 +10089,18 @@ function renderDeptSummaryTable(officersList) {
                       Xem
                     </button>
                     <span style="font-size: 11px; color: var(--danger); font-weight: 700; white-space: nowrap;" title="Đã yêu cầu: ${escapeHtml(o.rejectReason || 'Rà soát số liệu')}">Chờ sửa</span>
+                    ${excelBtnHtml}
                   </div>
                 `;
               }
             }
             return `
-              <button type="button" class="btn btn-outline-info btn-xs" style="height: 26px; padding: 0 10px; white-space: nowrap; margin: 0 auto;" onclick="viewOfficerQuarterSummary('${o.id}')" title="Xem Bảng tổng hợp Quý Mẫu 02a của ${escapeHtml(o.name)}">
-                Xem chi tiết
-              </button>
+              <div style="display: flex; gap: 4px; justify-content: center; align-items: center;">
+                <button type="button" class="btn btn-outline-info btn-xs" style="height: 26px; padding: 0 8px; white-space: nowrap;" onclick="viewOfficerQuarterSummary('${o.id}')" title="Xem Bảng tổng hợp Quý Mẫu 02a của ${escapeHtml(o.name)}">
+                  Xem chi tiết
+                </button>
+                ${excelBtnHtml}
+              </div>
             `;
           })()}
         </td>
@@ -10467,6 +10479,67 @@ function printOfficerQuarterSummaryDirect() {
     printWin.focus();
     printWin.print();
   }, 400);
+}
+
+// Xuất Excel Mẫu 02a Quý cho cán bộ đang mở trong Modal Xem chi tiết
+function exportCurrentModalOfficerToExcel() {
+  const el = document.getElementById('officerQuarterOfficialSheet');
+  if (!el || !currentViewingOfficerId) {
+    alert('Không tìm thấy dữ liệu bảng để xuất Excel!');
+    return;
+  }
+  const cfg = (window.OFFICERS_ASSIGNMENTS && window.OFFICERS_ASSIGNMENTS[currentViewingOfficerId]) || {};
+  const officerName = cfg.name || currentViewingOfficerId;
+  const curQ = (appState.officer && appState.officer.quarter) || "Quý III";
+  const curY = (appState.officer && appState.officer.year) || 2026;
+  exportMau02aSheetElementToExcel(el, officerName, curQ, curY);
+}
+
+// Xuất Excel Mẫu 02a Quý trực tiếp 1-click từ từng dòng trên Bảng tổng hợp Toàn phòng
+async function quickExportOfficerQuarterExcel(officerId) {
+  const cfg = (window.OFFICERS_ASSIGNMENTS && window.OFFICERS_ASSIGNMENTS[officerId]) || {};
+  const officerName = cfg.name || officerId;
+  const qSelect = document.getElementById('deptSummaryQuarterSelect');
+  const ySelect = document.getElementById('deptSummaryYearSelect');
+  const curQ = (qSelect && qSelect.value) || (appState.officer && appState.officer.quarter) || "Quý III";
+  const curY = (ySelect && ySelect.value) ? Number(ySelect.value) : ((appState.officer && appState.officer.year) || 2026);
+
+  showToast(`Đang tải & kết xuất Excel Mẫu 02a Quý cho ${officerName}...`);
+
+  let sess = null;
+  try {
+    const res = await apiFetch(`${CURRENT_SERVER_HOST}/api/session?officerId=${encodeURIComponent(officerId)}&quarter=${encodeURIComponent(curQ)}&year=${encodeURIComponent(curY)}&delta=1`, { cache: 'no-cache' });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && json.data) sess = json.data;
+    }
+  } catch (err) {}
+
+  if (!sess) {
+    try {
+      const db = await getKpiIndexedDB();
+      if (db) sess = await getSessionFromIndexedDB(db, officerId, curQ, curY);
+    } catch (err) {}
+  }
+  if (!sess) {
+    try {
+      const raw = localStorage.getItem(getSessionStorageKey(officerId, curQ, curY));
+      if (raw) sess = JSON.parse(raw);
+    } catch (err) {}
+  }
+
+  const curLogged = sessionStorage.getItem('KBXV_CURRENT_LOGGED_IN') || 'hoang';
+  if ((!sess || !sess.months) && officerId === curLogged && appState.officer && appState.officer.officerId === officerId) {
+    sess = JSON.parse(JSON.stringify(appState));
+  }
+  if (sess && typeof expandSessionDeltaMonths === 'function') {
+    expandSessionDeltaMonths(sess);
+  }
+
+  const tempWrap = document.createElement('div');
+  tempWrap.innerHTML = renderOfficerQuarterSummarySheetHtml(officerId, cfg, sess, curQ, curY);
+  const sheetNode = tempWrap.querySelector('#officerQuarterOfficialSheet') || tempWrap;
+  exportMau02aSheetElementToExcel(sheetNode, officerName, curQ, curY);
 }
 
 // Xem Bảng tổng hợp đánh giá kết quả công tác Quý của từng cá nhân từ Bảng tổng hợp toàn phòng
@@ -17417,6 +17490,9 @@ window.copyText = async function(elemId, btnEl) {
             <input type="checkbox" id="chkOfficerQuarterFilterActive" checked onchange="toggleOfficerQuarterFilter(this.checked)" style="cursor: pointer; width: 14px; height: 14px;">
             <span>Chỉ hiện việc có phát sinh (Có)</span>
           </label>
+          <button type="button" class="btn btn-sm btn-outline-success" onclick="exportCurrentModalOfficerToExcel()" style="font-weight: 700; background: #16a34a; color: #fff; border-color: #16a34a;" title="Xuất file Excel Mẫu số 02a Quý của cán bộ này">
+            Xuất Excel Mẫu 02a
+          </button>
           <button type="button" class="btn btn-sm btn-accent" onclick="printOfficerQuarterSummaryDirect()" style="font-weight: 700;" title="In trực tiếp Mẫu số 02a Quý khổ A4 ngang">
             In Biểu Mẫu 02a Quý
           </button>
