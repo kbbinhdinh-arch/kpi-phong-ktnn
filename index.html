@@ -2576,7 +2576,7 @@
             <select id="loginQuarterSelect" class="form-control" style="width: 100%; height: 36px; font-weight: 600;">
               <option value="Quý I">Quý I</option>
               <option value="Quý II">Quý II</option>
-              <option value="Quý III" selected>Quý III</option>
+              <option value="Quý III">Quý III</option>
               <option value="Quý IV">Quý IV</option>
             </select>
           </div>
@@ -2709,7 +2709,7 @@
             <select id="profileQuarter" class="form-control" style="width: 82px; font-weight: 600;" onchange="updateOfficerField('quarter', this.value)">
               <option value="Quý I">Quý I</option>
               <option value="Quý II">Quý II</option>
-              <option value="Quý III" selected>Quý III</option>
+              <option value="Quý III">Quý III</option>
               <option value="Quý IV">Quý IV</option>
             </select>
             <input type="number" id="profileYear" class="form-control" style="width: 64px; font-weight: 700; text-align: center;" value="2026" onchange="updateOfficerField('year', this.value)">
@@ -4867,6 +4867,13 @@ function initGlobalModalKeyboardSupport() {
   });
 }
 
+function getCurrentSystemQuarterYear() {
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const quarter = m <= 3 ? 'Quý I' : (m <= 6 ? 'Quý II' : (m <= 9 ? 'Quý III' : 'Quý IV'));
+  return { quarter, year: now.getFullYear() };
+}
+
 // Initialize State on Load - XÁC THỰC PHIÊN AN TOÀN & HIỂN THỊ MƯỢT MÀ
 window.addEventListener('DOMContentLoaded', async () => {
   initGlobalErrorBoundary();
@@ -4875,10 +4882,16 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (typeof initMonthTableDelegation === 'function') initMonthTableDelegation();
   if (typeof initGlobalModalKeyboardSupport === 'function') initGlobalModalKeyboardSupport();
 
+  const sysPeriod = getCurrentSystemQuarterYear();
   const dbPromise = getKpiIndexedDB().catch(e => { console.warn('[IndexedDB] Init error:', e); return null; });
   let loggedUser = sessionStorage.getItem('KBXV_CURRENT_LOGGED_IN');
-  const loggedQ = sessionStorage.getItem('KBXV_CURRENT_QUARTER') || (appState.officer && appState.officer.quarter) || 'Quý III';
-  const loggedY = Number(sessionStorage.getItem('KBXV_CURRENT_YEAR')) || (appState.officer && appState.officer.year) || 2026;
+  const loggedQ = sessionStorage.getItem('KBXV_CURRENT_QUARTER') || sysPeriod.quarter;
+  const loggedY = Number(sessionStorage.getItem('KBXV_CURRENT_YEAR')) || sysPeriod.year;
+
+  if (!loggedUser && appState && appState.officer) {
+    appState.officer.quarter = sysPeriod.quarter;
+    appState.officer.year = sysPeriod.year;
+  }
 
   // Khởi tạo giao diện ban đầu không chặn
   syncTemplateStructureToMonths();
@@ -4894,20 +4907,8 @@ window.addEventListener('DOMContentLoaded', async () => {
     loadServerOfficersConfig()
   ]);
 
-  if (!loggedUser) {
-    // Kiểm tra xem trình duyệt còn HttpOnly cookie hợp lệ từ phiên trước không
-    try {
-      const meRes = await apiFetch(`${CURRENT_SERVER_HOST}/api/auth/me`, { cache: 'no-cache', skipAuthRedirect: true });
-      if (meRes.ok) {
-        const meJson = await meRes.json();
-        if (meJson && meJson.success && meJson.user && meJson.user.officerId) {
-          loggedUser = meJson.user.officerId;
-          sessionStorage.setItem('KBXV_CURRENT_LOGGED_IN', loggedUser);
-        }
-      }
-    } catch (e) {}
-  } else {
-    // Xác thực lại session cookie / Bearer token với máy chủ khi reload trang
+  if (loggedUser) {
+    // Xác thực lại session cookie / Bearer token với máy chủ khi F5 reload trang trong cùng phiên trình duyệt
     try {
       const meRes = await apiFetch(`${CURRENT_SERVER_HOST}/api/auth/me`, { cache: 'no-cache', skipAuthRedirect: true });
       if (meRes.status === 401) {
@@ -13221,14 +13222,18 @@ function openLoginModal() {
   const sel = document.getElementById('loginOfficerSelect');
   if (sel) sel.value = curId;
 
+  const sysPeriod = (typeof getCurrentSystemQuarterYear === 'function')
+    ? getCurrentSystemQuarterYear()
+    : { quarter: 'Quý IV', year: new Date().getFullYear() };
+
   const qSel = document.getElementById('loginQuarterSelect');
-  if (qSel && appState.officer && appState.officer.quarter) {
-    qSel.value = appState.officer.quarter;
+  if (qSel) {
+    qSel.value = sysPeriod.quarter;
   }
 
   const ySel = document.getElementById('loginYearSelect');
-  if (ySel && appState.officer && appState.officer.year) {
-    ySel.value = appState.officer.year;
+  if (ySel) {
+    ySel.value = sysPeriod.year;
   }
 
   onLoginSelectOfficerChange(curId);

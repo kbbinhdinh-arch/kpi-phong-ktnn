@@ -1496,9 +1496,12 @@ function buildSessionCookieHeader(req, token, maxAgeSec) {
     `${AUTH_COOKIE_NAME}=${encodeURIComponent(token || '')}`,
     'Path=/',
     'HttpOnly',
-    'SameSite=Lax',
-    `Max-Age=${typeof maxAgeSec === 'number' ? maxAgeSec : Math.floor(SESSION_TTL_MS / 1000)}`
+    'SameSite=Lax'
   ];
+  // Chỉ đặt Max-Age khi đăng xuất (maxAgeSec = 0). Khi đăng nhập giữ dạng Session Cookie để tự đăng xuất khi đóng trình duyệt.
+  if (typeof maxAgeSec === 'number') {
+    parts.push(`Max-Age=${maxAgeSec}`);
+  }
   if (isHttps) parts.push('Secure');
   return parts.join('; ');
 }
