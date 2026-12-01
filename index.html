@@ -2138,18 +2138,19 @@
       background: #ffffff;
       border-radius: 10px;
       border: 1px solid rgba(15, 35, 61, 0.16);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
       width: 100%;
-      max-width: 580px;
-      overflow: hidden;
+      max-width: 460px;
+      max-height: 92vh;
+      overflow-y: auto;
       animation: modalFadeIn 0.22s ease-out;
     }
     .login-modal-header {
       background: #0f233d;
       color: #ffffff;
-      padding: 22px 26px;
+      padding: 12px 20px;
       text-align: center;
-      border-bottom: 3px solid #d69e2e;
+      border-bottom: 2px solid #d69e2e;
     }
     .task-display-filter-bar {
       display: flex;
@@ -2531,63 +2532,59 @@
     <div class="login-modal-box">
       <!-- Modal Header -->
       <div class="login-modal-header" style="background: #0f233d; border-bottom: 2px solid #d69e2e;">
-        <div style="display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 8px; background: rgba(255,255,255,0.14); margin-bottom: 8px; color: #fefcbf;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
-        </div>
-        <div style="font-size: 13px; color: #e2e8f0; font-weight: 700; margin-bottom: 3px;">Kho bạc Nhà nước Khu vực XV</div>
-        <h2 id="loginModalHeading" style="font-size: 18px; font-weight: 800; color: #ffffff; margin-bottom: 4px;">PHÒNG KẾ TOÁN NHÀ NƯỚC</h2>
-        <div style="font-size: 12px; color: #fefcbf; font-weight: 600;">HỆ THỐNG QUẢN LÝ THEO DÕI, ĐÁNH GIÁ &amp; XẾP LOẠI KPI CÔNG CHỨC</div>
-        <div style="margin-top: 4px; font-size: 12px; color: #cbd5e1;">(Nghị định 335/2025/NĐ-CP &amp; Quyết định 1253/QĐ-BTC)</div>
+        <div style="font-size: 11.5px; color: #cbd5e1; font-weight: 600; letter-spacing: 0.3px;">KHO BẠC NHÀ NƯỚC KHU VỰC XV</div>
+        <h2 id="loginModalHeading" style="font-size: 16px; font-weight: 800; color: #ffffff; margin: 2px 0;">PHÒNG KẾ TOÁN NHÀ NƯỚC</h2>
+        <div style="font-size: 11.5px; color: #fefcbf; font-weight: 600;">HỆ THỐNG ĐÁNH GIÁ &amp; XẾP LOẠI KPI CÔNG CHỨC</div>
       </div>
 
       <!-- Modal Body -->
-      <div style="padding: 20px 24px;">
+      <div style="padding: 14px 20px;">
         <!-- Chọn Cán bộ (nạp động từ OFFICERS_ASSIGNMENTS + /api/officers) -->
-        <div style="margin-bottom: 14px;">
-          <label for="loginOfficerSelect" style="display: block; font-size: 12px; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">
+        <div style="margin-bottom: 10px;">
+          <label for="loginOfficerSelect" style="display: block; font-size: 11.5px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">
             CHỌN TÀI KHOẢN CÁN BỘ CÔNG CHỨC:
           </label>
-          <select id="loginOfficerSelect" class="form-control" onchange="onLoginSelectOfficerChange(this.value)" style="width: 100%; height: 38px; font-size: 13px; font-weight: 700; color: var(--primary); border: 1.5px solid var(--border-dark); border-radius: 6px; padding: 0 10px;">
+          <select id="loginOfficerSelect" class="form-control" onchange="onLoginSelectOfficerChange(this.value)" style="width: 100%; height: 34px; font-size: 12.5px; font-weight: 700; color: var(--primary); border: 1.5px solid var(--border-dark); border-radius: 6px; padding: 0 10px;">
             <option value="hoang" selected>Trần Quốc Hoàng — Phó Trưởng phòng</option>
           </select>
         </div>
 
         <!-- Preview Card Thẻ Thông tin Cán bộ -->
-        <div id="loginOfficerPreviewCard" style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px 14px; margin-bottom: 14px; font-size: 12px; line-height: 1.5;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-            <strong id="previewOfficerName" style="font-size: 14px; color: var(--text-main);">Trần Quốc Hoàng</strong>
-            <span id="previewOfficerRoleBadge" style="background: var(--info-bg); color: var(--info); font-weight: 700; padding: 2px 8px; border-radius: 4px; font-size: 12px;">Phó Trưởng phòng (x1.1)</span>
+        <div id="loginOfficerPreviewCard" style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; font-size: 11.5px; line-height: 1.4;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+            <strong id="previewOfficerName" style="font-size: 13px; color: var(--text-main);">Trần Quốc Hoàng</strong>
+            <span id="previewOfficerRoleBadge" style="background: var(--info-bg); color: var(--info); font-weight: 700; padding: 1px 7px; border-radius: 4px; font-size: 11px;">Phó Trưởng phòng (x1.1)</span>
           </div>
-          <div style="color: var(--text-muted); margin-bottom: 3px;">
+          <div style="color: var(--text-muted); margin-bottom: 2px;">
             <strong>Chức vụ:</strong> <span id="previewOfficerTitle">Phó Trưởng phòng Kế toán Nhà nước</span>
           </div>
-          <div id="previewOfficerUnitsWrap" style="display: none; color: var(--info); margin-bottom: 3px;">
+          <div id="previewOfficerUnitsWrap" style="display: none; color: var(--info); margin-bottom: 2px;">
             <strong>Đơn vị theo dõi (<span id="previewOfficerUnitsCount">0</span>):</strong> <span id="previewOfficerUnitsText" style="color: var(--text-main);"></span>
           </div>
-          <div style="color: var(--text-light); font-size: 12px; margin-top: 5px; border-top: 1px dashed var(--border-dark); padding-top: 4px;">
+          <div style="color: var(--text-light); font-size: 11px; margin-top: 3px; border-top: 1px dashed var(--border-dark); padding-top: 3px;">
             <strong>Cấp lãnh đạo phê duyệt:</strong> <span id="previewOfficerApprover">TRƯỞNG PHÒNG - Hoàng Anh Sơn</span>
           </div>
         </div>
 
         <!-- Chọn Kỳ đánh giá -->
-        <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
           <div style="flex: 1;">
-            <label for="loginQuarterSelect" style="display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">KỲ ĐÁNH GIÁ:</label>
-            <select id="loginQuarterSelect" class="form-control" style="width: 100%; height: 36px; font-weight: 600;">
+            <label for="loginQuarterSelect" style="display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">KỲ ĐÁNH GIÁ:</label>
+            <select id="loginQuarterSelect" class="form-control" style="width: 100%; height: 34px; font-size: 12.5px; font-weight: 600;">
               <option value="Quý I">Quý I</option>
               <option value="Quý II">Quý II</option>
               <option value="Quý III">Quý III</option>
               <option value="Quý IV">Quý IV</option>
             </select>
           </div>
-          <div style="width: 110px;">
-            <label for="loginYearSelect" style="display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">NĂM:</label>
-            <input type="number" id="loginYearSelect" class="form-control" style="width: 100%; height: 36px; font-weight: 700; text-align: center;" value="2026">
+          <div style="width: 96px;">
+            <label for="loginYearSelect" style="display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">NĂM:</label>
+            <input type="number" id="loginYearSelect" class="form-control" style="width: 100%; height: 34px; font-size: 12.5px; font-weight: 700; text-align: center;" value="2026">
           </div>
         </div>
 
-        <!-- KHUNG MẬT KHẨU ĐĂNG NHẬP (Cố định min-height chống giật bố cục CLS) -->
-        <div id="loginPasswordContainer" style="margin-bottom: 16px; min-height: 112px;">
+        <!-- KHUNG MẬT KHẨU ĐĂNG NHẬP -->
+        <div id="loginPasswordContainer" style="margin-bottom: 10px; min-height: 82px;">
           <!-- TH1: Đăng nhập lần đầu -->
           <div id="sectionFirstTimePassword" style="display: none; background: var(--warning-bg); border: 1.5px solid var(--accent-gold); border-radius: 8px; padding: 12px 14px;">
             <div style="font-size: 12.5px; font-weight: 700; color: var(--warning); margin-bottom: 3px;">
@@ -2632,16 +2629,15 @@
           </div>
         </div>
 
-        <button type="button" id="btnLoginSubmit" class="btn btn-primary" onclick="submitLogin()" style="width: 100%; height: 40px; font-size: 14px; font-weight: 700; border-radius: 6px;">
+        <button type="button" id="btnLoginSubmit" class="btn btn-primary" onclick="submitLogin()" style="width: 100%; height: 36px; font-size: 13px; font-weight: 700; border-radius: 6px;">
           ĐĂNG NHẬP LÀM VIỆC
         </button>
 
-        <button type="button" class="btn btn-outline" onclick="openUserGuideModal()" style="width: 100%; height: 36px; font-size: 12.5px; font-weight: 700; border-radius: 6px; margin-top: 8px;">
-          Hướng dẫn sử dụng chi tiết
-        </button>
-
-        <div style="text-align: center; font-size: 12px; color: var(--text-light); margin-top: 10px;">
-          © Bản quyền phần mềm: <span style="color: var(--info); font-weight: 700;">Trần Quốc Hoàng</span> — KBNN Khu vực XV
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11.5px; color: var(--text-light);">
+          <button type="button" class="btn btn-ghost" onclick="openUserGuideModal()" style="font-size: 11.5px; font-weight: 600; padding: 2px 6px;">
+            Hướng dẫn sử dụng
+          </button>
+          <span>© <span style="color: var(--info); font-weight: 700;">Trần Quốc Hoàng</span> — KBNN KV XV</span>
         </div>
       </div>
     </div>
