@@ -9283,7 +9283,7 @@ async function saveActiveSession(showNotification = true, options = {}) {
         if (p > 0) { sumM += p; cntM++; }
       });
     }
-    const avgVal = cntM > 0 ? Math.round((sumM / appState.months.length) * 10) / 10 : 0;
+    const avgVal = cntM > 0 ? Math.round((sumM / cntM) * 10) / 10 : 0;
     let gScore = 0;
     if (appState.generalCriteria) {
       for (const k of Object.keys(appState.generalCriteria)) {
@@ -9310,6 +9310,7 @@ async function saveActiveSession(showNotification = true, options = {}) {
         item.m1Pct = m1Val;
         item.m2Pct = m2Val;
         item.m3Pct = m3Val;
+        item.scoredMonthsCount = cntM;
         item.avgPct = avgVal;
         item.taskScore = tScore;
         item.generalScore = gScore;

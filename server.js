@@ -4404,7 +4404,7 @@ async function handleKpiRequest(req, res) {
         }
         if (pct > 0) { sumPct += pct; mCount++; }
       });
-      const avgPct = (mCount > 0 && monthsArr.length > 0) ? Math.round((sumPct / monthsArr.length) * 10) / 10 : 0;
+      const avgPct = mCount > 0 ? Math.round((sumPct / mCount) * 10) / 10 : 0;
       let gSum = 0;
       if (sess.generalCriteria) {
         for (const k of Object.keys(sess.generalCriteria)) gSum += Number(sess.generalCriteria[k] || 0);
